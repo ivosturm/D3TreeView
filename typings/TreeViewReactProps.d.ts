@@ -38,11 +38,13 @@ export interface TreeViewReactContainerProps {
     nameAttr: ListAttributeValue<string>;
     classNameAttr?: ListAttributeValue<string>;
     nodeKeyAttr?: ListAttributeValue<string | Big>;
+    orderAttr?: ListAttributeValue<Big>;
     parentReference: ListReferenceValue;
     showTopParent: boolean;
     onClickAction?: ListActionValue;
     centralizeOnClick: boolean;
     verticalTreeView: boolean;
+    verticalDirection: boolean;
     nodeShapeRect: boolean;
     dragDropEnabled: boolean;
     saveButtonText?: DynamicValue<string>;
@@ -98,11 +100,13 @@ export interface TreeViewReactPreviewProps {
     nameAttr: string;
     classNameAttr: string;
     nodeKeyAttr: string;
+    orderAttr: string;
     parentReference: string;
     showTopParent: boolean;
     onClickAction: {} | null;
     centralizeOnClick: boolean;
     verticalTreeView: boolean;
+    verticalDirection: boolean;
     nodeShapeRect: boolean;
     dragDropEnabled: boolean;
     saveButtonText: string;

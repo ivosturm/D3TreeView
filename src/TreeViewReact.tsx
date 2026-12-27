@@ -76,11 +76,13 @@ export function TreeViewReact(props: TreeViewReactContainerProps): ReactElement 
             }
             const result = items.map(item => {
                 const key = props.nodeKeyAttr?.get(item).value;
+                const order = props.orderAttr?.get(item).value;
                 return {
                     id: item.id,
                     name: props.nameAttr.get(item).value ?? "",
                     className: props.classNameAttr?.get(item).value,
                     key: key === undefined ? undefined : String(key),
+                    order: order === undefined ? undefined : Number(order),
                     parentId: overrides.get(item.id) ?? props.parentReference.get(item).value?.id
                 };
             });
@@ -91,7 +93,7 @@ export function TreeViewReact(props: TreeViewReactContainerProps): ReactElement 
             return result;
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [props.nodes.items, props.nodes.status, overrides, props.nameAttr, props.classNameAttr, props.nodeKeyAttr, props.parentReference, rootId]
+        [props.nodes.items, props.nodes.status, overrides, props.nameAttr, props.classNameAttr, props.nodeKeyAttr, props.orderAttr, props.parentReference, rootId]
     );
 
     const onNodeClick = useCallback(
@@ -128,6 +130,7 @@ export function TreeViewReact(props: TreeViewReactContainerProps): ReactElement 
                 ].join(" ") || undefined}
                 showTopParent={props.showTopParent}
                 verticalTreeView={props.verticalTreeView}
+                verticalDirection={props.verticalDirection}
                 nodeShapeRect={props.nodeShapeRect}
                 zoomEnabled={props.zoomEnabled}
                 zoomPosition={props.zoomPosition ?? "topRight"}

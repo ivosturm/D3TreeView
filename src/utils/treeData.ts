@@ -4,6 +4,7 @@ export interface TreeRecord {
     className?: string;
     parentId?: string;
     key?: string;
+    order?: number;
 }
 
 export function createSavePayload(
@@ -64,6 +65,11 @@ export function buildTree(records: TreeRecord[], collapsed: Set<string>): TreeNo
     const toNode = (record: TreeRecord): TreeNode => {
         visited.add(record.id);
         const kids = childrenOf.get(record.id) ?? [];
+        kids.sort((a, b) => {
+            const left = a.order ?? Number.POSITIVE_INFINITY;
+            const right = b.order ?? Number.POSITIVE_INFINITY;
+            return left === right ? 0 : left < right ? -1 : 1;
+        });
         const node: TreeNode = {
             id: record.id,
             name: record.name,

@@ -54,4 +54,30 @@ describe("tree data", () => {
         expect(isDescendantOrSelf(byId, "a", "missing")).toBe(false);
         expect(isDescendantOrSelf(byId, "a", "b")).toBe(true);
     });
+
+    it("sorts siblings by order and places nodes without an order last", () => {
+        const nodes: TreeRecord[] = [
+            { id: "root", name: "Root" },
+            { id: "late", name: "Late", parentId: "root", order: 20 },
+            { id: "unset", name: "Unset", parentId: "root" },
+            { id: "early", name: "Early", parentId: "root", order: -1 },
+            { id: "grandchild-b", name: "B", parentId: "early", order: 2 },
+            { id: "grandchild-a", name: "A", parentId: "early", order: 1 }
+        ];
+        const tree = buildTree(nodes, new Set());
+        expect(tree?.children?.map(child => child.id)).toEqual(["early", "late", "unset"]);
+        expect(tree?.children?.[0].children?.map(child => child.id)).toEqual(["grandchild-a", "grandchild-b"]);
+    });
+
+    it("preserves datasource order when sibling orders are equal or missing", () => {
+        const nodes: TreeRecord[] = [
+            { id: "root", name: "Root" },
+            { id: "first", name: "First", parentId: "root", order: 1 },
+            { id: "second", name: "Second", parentId: "root" },
+            { id: "third", name: "Third", parentId: "root", order: 1 },
+            { id: "fourth", name: "Fourth", parentId: "root" }
+        ];
+        expect(buildTree(nodes, new Set())?.children?.map(child => child.id))
+            .toEqual(["first", "third", "second", "fourth"]);
+    });
 });

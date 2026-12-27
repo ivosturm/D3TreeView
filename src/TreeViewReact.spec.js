@@ -5,7 +5,7 @@ import { TreeViewReact } from "./TreeViewReact";
 jest.mock("./components/TreeView", () => {
     const React = require("react");
     return {
-        TreeView: ({ onReparent, onSave, onUndo, onRedo, canUndo, canRedo, undoCount, redoCount, changedNodeIds, records, errors }) =>
+        TreeView: ({ onReparent, onSave, onUndo, onRedo, canUndo, canRedo, undoCount, redoCount, changedNodeIds, records, errors, verticalDirection }) =>
             React.createElement(
                 "div",
                 null,
@@ -20,7 +20,9 @@ jest.mock("./components/TreeView", () => {
                 React.createElement("button", { onClick: onRedo, disabled: !canRedo }, "Redo"),
                 React.createElement("div", { "data-testid": "history-counts" }, `${undoCount},${redoCount}`),
                 React.createElement("div", { "data-testid": "child-parent" }, records.find(r => r.id === "child")?.parentId),
-                React.createElement("div", { "data-testid": "changed-nodes" }, Array.from(changedNodeIds).join(","))
+                React.createElement("div", { "data-testid": "changed-nodes" }, Array.from(changedNodeIds).join(",")),
+                React.createElement("div", { "data-testid": "vertical-direction" }, String(verticalDirection)),
+                React.createElement("div", { "data-testid": "record-orders" }, records.map(r => `${r.id}:${r.order ?? ""}`).join(","))
             )
     };
 });
@@ -334,5 +336,26 @@ describe("saving changed nodes", () => {
         expect(screen.getByRole("alert")).toHaveTextContent("editable changes JSON attribute");
         expect(attribute.setValue).not.toHaveBeenCalled();
         expect(props.saveAction.execute).not.toHaveBeenCalled();
+    });
+});
+
+describe("layout and ordering properties", () => {
+    it("forwards vertical direction and numeric order attributes to the tree view", () => {
+        const items = [{ id: "root" }, { id: "first" }, { id: "second" }];
+        const orders = { root: 0, first: 2, second: 1 };
+        const props = {
+            ...makeProps(),
+            dragDropEnabled: false,
+            nodes: { status: "available", items },
+            orderAttr: { get: item => ({ value: orders[item.id] }) },
+            parentReference: { get: item => ({ status: "available", value: item.id === "root" ? undefined : { id: "root" } }) },
+            verticalDirection: true
+        };
+        const { rerender } = render(createElement(TreeViewReact, props));
+        expect(screen.getByTestId("vertical-direction")).toHaveTextContent("true");
+        expect(screen.getByTestId("record-orders")).toHaveTextContent("root:0,first:2,second:1");
+
+        rerender(createElement(TreeViewReact, { ...props, verticalDirection: false }));
+        expect(screen.getByTestId("vertical-direction")).toHaveTextContent("false");
     });
 });

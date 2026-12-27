@@ -10,7 +10,7 @@ Use the widget to visualize a hierarchy of objects, such as a family tree or an 
 
 ## Features and limitations
 
-- Horizontal tree and indented list layouts, with circular or rectangular nodes.
+- Horizontal or vertical top-down tree, and indented list layouts, with circular or rectangular nodes.
 - Expand and collapse individual nodes or the full tree, with controls that hide when their action is unavailable.
 - Button-based zoom in five steps, panning, optional Recenter after panning, optional centering on node click, and configurable animations.
 - Optional action on node click.
@@ -20,12 +20,15 @@ Use the widget to visualize a hierarchy of objects, such as a family tree or an 
 - String, Integer and Long node keys for the drag-and-drop save action.
 - In-widget errors and a warning when a loaded datasource contains no objects.
 - Valcon-inspired control and node colors, a viewer outline, and configurable colors, dimensions, labels and CSS classes.
+- Optional numeric Order attribute to sort sibling nodes ascending.
 
 The widget displays one tree: it selects the first node with no parent in the supplied list as the root and displays its descendants. A node whose parent is not in the list is also treated as a possible root. Supply one connected hierarchy, including all its parents and children. If no root is found, the tree is empty.
 
 An unavailable parent reference is not assumed to identify the root. An unavailable root can still be recognized when the remaining references uniquely connect the nodes to it. Otherwise, editing is disabled and the widget reports unavailable non-root or ambiguous references; if the root cannot be determined, no tree is displayed until the references are resolved.
 
 When **Show top parent** is disabled, **Collapse all** leaves the hidden root expanded, so its children remain visible.
+
+Sibling nodes follow datasource order by default. When **Order attribute** is configured, siblings are sorted by that numeric value in ascending order; nodes without a value appear last, and ties keep datasource order.
 
 ## Dependencies
 
@@ -64,11 +67,13 @@ The data view supplies the widget's context object. For drag-and-drop saving, th
 | **Name attribute** | String attribute used as the node label. |
 | **Class name attribute** | Optional String attribute whose value is added as a CSS class to the node. |
 | **Node key attribute** | Unique String, Integer or Long key for each node. Required for drag-and-drop saving. |
+| **Order attribute** | Optional Integer or Long attribute used to sort sibling nodes ascending. |
 | **Parent reference** | Reference from a node to its parent in the node datasource. |
 | **Show top parent** | Show the root node; when disabled, its children appear at the top level. |
 | **On click action** | Optional action executed with the clicked node. When configured, clicking no longer expands or collapses a node; drag and drop remains available. |
 | **Centralize on click** | Center the view on the clicked node. |
 | **Indented layout** | Use an indented list instead of the horizontal tree layout. |
+| **Vertical tree direction** | Arrange the tree from top to bottom instead of left to right. Applies when Indented layout is disabled; labels are centered below each node. |
 | **Rectangular nodes** | Draw rectangular nodes instead of circles. |
 
 ### 3. Configure drag and drop
@@ -128,10 +133,12 @@ The widget validates that all node keys are unique and non-empty before saving. 
 | **Animation duration** | Transition duration in milliseconds, including the fade when expanding or collapsing. Set to `0` to disable these transitions. |
 | **Enable links** | Show or hide the lines between nodes. |
 
-The indented layout uses its own fixed indentation and row height. Zoom in up to five steps; Zoom out shows the number of steps back to the original scale and is hidden at that scale. Recenter restores the initial position without changing the zoom level. Each button can be positioned in any corner. Collapse all and Expand all appear side by side when they share a corner, with Collapse all closest to the outer edge. They appear above the zoom controls, with drag-and-drop controls below the zoom and Recenter controls. The zoom buttons appear side by side, with Zoom in closest to the outer edge. If an existing widget used **Above or below tree**, select a corner after updating the widget.
+In vertical tree direction, **Vertical node distance** separates levels and **Horizontal node distance** separates siblings. The indented layout uses its own fixed indentation and row height and ignores **Vertical tree direction**. Zoom in up to five steps; Zoom out shows the number of steps back to the original scale and is hidden at that scale. Recenter restores the initial position without changing the zoom level. Each button can be positioned in any corner. Collapse all and Expand all appear side by side when they share a corner, with Collapse all closest to the outer edge. They appear above the zoom controls, with drag-and-drop controls below the zoom and Recenter controls. The zoom buttons appear side by side, with Zoom in closest to the outer edge. If an existing widget used **Above or below tree**, select a corner after updating the widget.
 
 ### 5. Configure styling
 
 The widget properties let you set the background, label color and font size, node radius, and node and link stroke colors. The widget outline uses the configured label color. **Node stroke width** includes a CSS unit, for example `1.5px`.
 
 Use **Expanded parent color**, **Collapsed parent color**, and **Leaf color** for the different node states. By default, expanded parents are lime (`#8cf458`), text, collapsed parents and node outlines are dark green (`#063c2a`), and leaves are white. **Drop target color** highlights the eligible target while dragging. Buttons use Mendix button classes with Valcon-inspired styling: outlined controls, dark green Zoom out and Undo buttons with white text, and lime Save and Recenter buttons.
+
+The **Class name attribute** is applied only to the matching node's `g.d3tv-node` element; a parent's class name is never inherited by its child nodes.

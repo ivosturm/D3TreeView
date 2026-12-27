@@ -13,6 +13,7 @@ export interface TreeViewProps {
     warning?: string;
     showTopParent: boolean;
     verticalTreeView: boolean;
+    verticalDirection: boolean;
     nodeShapeRect: boolean;
     zoomEnabled: boolean;
     zoomPosition: Corner;
@@ -176,6 +177,7 @@ export function TreeView(props: TreeViewProps): ReactElement {
 
         const hierarchy = d3.hierarchy<TreeNode>(root, d => d.children);
         const hiddenDepth = props.showTopParent ? 0 : 1;
+        const verticalTree = props.verticalDirection && !props.verticalTreeView;
 
         // Compute raw positions for the visible nodes.
         let items: Item[];
@@ -193,11 +195,15 @@ export function TreeView(props: TreeViewProps): ReactElement {
                 }));
         } else {
             const levelWidth = props.horizontalNodeDistance * 20;
-            const laid = d3.tree<TreeNode>().nodeSize([props.verticalNodeDistance, levelWidth])(hierarchy);
+            const laid = verticalTree
+                ? d3.tree<TreeNode>().nodeSize([levelWidth, props.verticalNodeDistance])(hierarchy)
+                : d3.tree<TreeNode>().nodeSize([props.verticalNodeDistance, levelWidth])(hierarchy);
             items = laid
                 .descendants()
                 .filter(n => n.depth >= hiddenDepth)
-                .map(node => ({ node, x: node.y, y: node.x }));
+                .map(node => verticalTree
+                    ? { node, x: node.x, y: node.y }
+                    : { node, x: node.y, y: node.x });
         }
 
         if (items.length === 0) {
@@ -223,10 +229,17 @@ export function TreeView(props: TreeViewProps): ReactElement {
                   .map(i => ({ source: byId.get(i.node.parent!.data.id)!, target: i }))
             : [];
 
-        const linkPath = (s: Point, t: Point): string =>
-            props.verticalTreeView
-                ? `M${s.x},${s.y}V${t.y}H${t.x}`
-                : `M${s.x},${s.y}C${(s.x + t.x) / 2},${s.y} ${(s.x + t.x) / 2},${t.y} ${t.x},${t.y}`;
+        const linkPath = (s: Point, t: Point): string => {
+            if (props.verticalTreeView) {
+                return `M${s.x},${s.y}V${t.y}H${t.x}`;
+            }
+            if (verticalTree) {
+                const midY = (s.y + t.y) / 2;
+                return `M${s.x},${s.y}C${s.x},${midY} ${t.x},${midY} ${t.x},${t.y}`;
+            }
+            const midX = (s.x + t.x) / 2;
+            return `M${s.x},${s.y}C${midX},${s.y} ${midX},${t.y} ${t.x},${t.y}`;
+        };
 
         // Links
         const linkSel = linksLayer
@@ -270,7 +283,7 @@ export function TreeView(props: TreeViewProps): ReactElement {
             .attr("transform", d => `translate(${d.x},${d.y})`)
             .style("opacity", props.duration > 0 ? 0 : 1);
         nodeEnter.append(props.nodeShapeRect ? "rect" : "circle").attr("class", "shape");
-        nodeEnter.append("text").attr("class", "label").attr("dy", ".35em");
+        nodeEnter.append("text").attr("class", "label").attr("dy", verticalTree ? null : ".35em");
 
         const nodeAll = nodeEnter.merge(nodeSel).interrupt().style("pointer-events", null);
         nodeAll.attr("class", d => `d3tv-node ${d.node.data.className ?? ""}`.trim());
@@ -313,7 +326,10 @@ export function TreeView(props: TreeViewProps): ReactElement {
 
         nodeAll
             .select<SVGTextElement>(".label")
-            .attr("x", props.nodeRadius + 5)
+            .attr("x", verticalTree ? 0 : props.nodeRadius + 5)
+            .attr("y", verticalTree ? props.nodeRadius + 5 + props.fontSize : null)
+            .attr("dy", verticalTree ? null : ".35em")
+            .attr("text-anchor", verticalTree ? "middle" : null)
             .attr("font-size", `${props.fontSize}px`)
             .attr("fill", props.fontColor)
             .text(d => d.node.data.name);
@@ -418,7 +434,7 @@ export function TreeView(props: TreeViewProps): ReactElement {
             }
         }
     }, [
-        props.records, visibleCollapsed, recordMap, props.showTopParent, props.verticalTreeView,
+        props.records, visibleCollapsed, recordMap, props.showTopParent, props.verticalTreeView, props.verticalDirection,
         props.horizontalNodeDistance, props.verticalNodeDistance, props.changedNodeIds, props.nodeRadius,
         props.enableLinks, props.duration, props.linkStrokeColor, props.nodeShapeRect, props.parentExpandedColor,
         props.parentCollapsedColor, props.childExpandedColor, props.nodeStrokeColor, props.nodeStrokeWidth,

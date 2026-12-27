@@ -32,6 +32,14 @@
                     <attributeType name="Long" />
                 </attributeTypes>
             </property>
+            <property key="orderAttr" type="attribute" dataSource="nodes" required="false">
+                <caption>Order attribute</caption>
+                <description>Optional numeric attribute used to sort sibling nodes in ascending order.</description>
+                <attributeTypes>
+                    <attributeType name="Integer" />
+                    <attributeType name="Long" />
+                </attributeTypes>
+            </property>
             <property key="parentReference" type="association" dataSource="nodes" selectableObjects="nodes" required="true">
                 <caption>Parent reference</caption>
                 <description>Association from a node to its parent node.</description>
@@ -54,6 +62,10 @@
             <property key="verticalTreeView" type="boolean" defaultValue="false">
                 <caption>Indented layout</caption>
                 <description>Show the tree as an indented list instead of a horizontal tree.</description>
+            </property>
+            <property key="verticalDirection" type="boolean" defaultValue="false">
+                <caption>Vertical tree direction</caption>
+                <description>Arrange the tree from top to bottom instead of left to right. Applies when Indented layout is disabled.</description>
             </property>
             <property key="nodeShapeRect" type="boolean" defaultValue="false">
                 <caption>Rectangular nodes</caption>

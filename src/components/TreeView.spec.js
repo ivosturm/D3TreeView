@@ -728,3 +728,164 @@ describe("save button", () => {
         }
     });
 });
+
+describe("per-node CSS classes", () => {
+    const records = [
+        { id: "root", name: "Root", className: "parent-highlight" },
+        { id: "child", name: "Child", className: "child-highlight extra", parentId: "root" },
+        { id: "grandchild", name: "Grandchild", parentId: "child" },
+        { id: "sibling", name: "Sibling", parentId: "root" }
+    ];
+
+    const nodeByLabel = (container, name) =>
+        Array.from(container.querySelectorAll("g.d3tv-node"))
+            .find(node => node.querySelector(".label")?.textContent === name);
+
+    const props = {
+        records,
+        showTopParent: true,
+        nodeRadius: 5,
+        horizontalNodeDistance: 10,
+        verticalNodeDistance: 20,
+        duration: 0,
+        changedNodeIds: new Set()
+    };
+
+    it.each([false, true])("applies only each node's own class in %s layout", verticalTreeView => {
+        const { container } = render(createElement(TreeView, { ...props, verticalTreeView }));
+        const root = nodeByLabel(container, "Root");
+        const child = nodeByLabel(container, "Child");
+        const grandchild = nodeByLabel(container, "Grandchild");
+        const sibling = nodeByLabel(container, "Sibling");
+
+        expect(root).toHaveClass("d3tv-node", "parent-highlight");
+        expect(root).not.toHaveClass("child-highlight", "extra");
+        expect(child).toHaveClass("d3tv-node", "child-highlight", "extra");
+        expect(child).not.toHaveClass("parent-highlight");
+        expect(grandchild).toHaveClass("d3tv-node");
+        expect(grandchild).not.toHaveClass("parent-highlight", "child-highlight", "extra");
+        expect(sibling).toHaveClass("d3tv-node");
+        expect(sibling).not.toHaveClass("parent-highlight", "child-highlight", "extra");
+    });
+
+    it("updates each node's class when className changes", () => {
+        const { container, rerender } = render(createElement(TreeView, { ...props, verticalTreeView: true }));
+        expect(nodeByLabel(container, "Root")).toHaveClass("parent-highlight");
+        expect(nodeByLabel(container, "Child")).toHaveClass("child-highlight", "extra");
+
+        rerender(createElement(TreeView, {
+            ...props,
+            verticalTreeView: true,
+            records: [
+                { id: "root", name: "Root", className: "new-parent" },
+                { id: "child", name: "Child", parentId: "root" },
+                { id: "grandchild", name: "Grandchild", className: "grandchild-highlight", parentId: "child" },
+                { id: "sibling", name: "Sibling", parentId: "root" }
+            ]
+        }));
+
+        expect(nodeByLabel(container, "Root")).toHaveClass("d3tv-node", "new-parent");
+        expect(nodeByLabel(container, "Root")).not.toHaveClass("parent-highlight", "child-highlight");
+        expect(nodeByLabel(container, "Child")).toHaveClass("d3tv-node");
+        expect(nodeByLabel(container, "Child")).not.toHaveClass("new-parent", "child-highlight", "extra");
+        expect(nodeByLabel(container, "Grandchild")).toHaveClass("d3tv-node", "grandchild-highlight");
+        expect(nodeByLabel(container, "Grandchild")).not.toHaveClass("new-parent");
+    });
+
+describe("vertical tree direction", () => {
+    const records = [
+        { id: "root", name: "Root" },
+        { id: "first", name: "First", parentId: "root", order: 1 },
+        { id: "second", name: "Second", parentId: "root", order: 2 }
+    ];
+
+    const props = {
+        records,
+        showTopParent: true,
+        verticalTreeView: false,
+        verticalDirection: true,
+        enableLinks: true,
+        nodeRadius: 5,
+        fontSize: 10,
+        horizontalNodeDistance: 10,
+        verticalNodeDistance: 50,
+        duration: 0,
+        changedNodeIds: new Set()
+    };
+
+    const position = element => {
+        const match = /translate\(([-\d.]+),([-\d.]+)\)/.exec(element.getAttribute("transform"));
+        return { x: Number(match[1]), y: Number(match[2]) };
+    };
+
+    const nodeByLabel = (container, name) =>
+        Array.from(container.querySelectorAll("g.d3tv-node"))
+            .find(node => node.querySelector(".label")?.textContent === name);
+
+    const parseLink = path => {
+        const match = /^M([-\d.]+),([-\d.]+)C([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+)$/
+            .exec(path.getAttribute("d"));
+        expect(match).not.toBeNull();
+        return match.slice(1).map(Number);
+    };
+
+    it("lays out levels from top to bottom with vertical links and centered labels", () => {
+        const { container } = render(createElement(TreeView, props));
+        const root = nodeByLabel(container, "Root");
+        const first = nodeByLabel(container, "First");
+        const second = nodeByLabel(container, "Second");
+        const rootPos = position(root);
+        const firstPos = position(first);
+        const secondPos = position(second);
+
+        expect(rootPos.y).toBeLessThan(firstPos.y);
+        expect(firstPos.y).toBeCloseTo(secondPos.y);
+        expect(firstPos.x).toBeLessThan(secondPos.x);
+        expect(root.querySelector(".label")).toHaveAttribute("text-anchor", "middle");
+        expect(root.querySelector(".label")).toHaveAttribute("x", "0");
+        expect(root.querySelector(".label")).toHaveAttribute("y", "20");
+        expect(root.querySelector(".label")).not.toHaveAttribute("dy");
+
+        const paths = container.querySelectorAll("g.links path");
+        expect(paths).toHaveLength(2);
+        paths.forEach(path => {
+            const [sx, sy, c1x, c1y, c2x, c2y, tx, ty] = parseLink(path);
+            expect(c1x).toBeCloseTo(sx);
+            expect(c2x).toBeCloseTo(tx);
+            expect(c1y).toBeCloseTo((sy + ty) / 2);
+            expect(c2y).toBeCloseTo((sy + ty) / 2);
+        });
+    });
+
+    it("keeps horizontal layout and restores right-side labels when disabled", () => {
+        const { container, rerender } = render(createElement(TreeView, props));
+        rerender(createElement(TreeView, { ...props, verticalDirection: false }));
+        const root = nodeByLabel(container, "Root");
+        const first = nodeByLabel(container, "First");
+        const second = nodeByLabel(container, "Second");
+
+        expect(position(first).x).toBeGreaterThan(position(root).x);
+        expect(position(first).y).toBeLessThan(position(second).y);
+        expect(first.querySelector(".label")).toHaveAttribute("x", "10");
+        expect(first.querySelector(".label")).toHaveAttribute("dy", ".35em");
+        expect(first.querySelector(".label")).not.toHaveAttribute("text-anchor");
+        expect(first.querySelector(".label")).not.toHaveAttribute("y");
+
+        const [sx, sy, c1x, c1y, c2x, c2y, tx, ty] = parseLink(container.querySelector("g.links path"));
+        expect(c1y).toBeCloseTo(sy);
+        expect(c2y).toBeCloseTo(ty);
+        expect(c1x).toBeCloseTo((sx + tx) / 2);
+        expect(c2x).toBeCloseTo((sx + tx) / 2);
+    });
+
+    it("ignores vertical direction in the indented layout", () => {
+        const { container } = render(createElement(TreeView, { ...props, verticalTreeView: true }));
+        const root = nodeByLabel(container, "Root");
+        const first = nodeByLabel(container, "First");
+        expect(position(first).x).toBeGreaterThan(position(root).x);
+        expect(first.querySelector(".label")).toHaveAttribute("x", "10");
+        expect(container.querySelector("g.links path").getAttribute("d"))
+            .toMatch(/^M[-\d.]+,[-\d.]+V[-\d.]+H[-\d.]+$/);
+    });
+});
+});
