@@ -35,7 +35,7 @@ export function useMoveHistory(
 ) {
     const [history, setHistory] = useState<MoveHistory>(() => ({ overrides: new Map(), undo: [], redo: [] }));
     const [discardedChanges, setDiscardedChanges] = useState(false);
-    const baselineRef = useRef<Map<string, string | undefined>>();
+    const baselineRef = useRef<Map<string, string | undefined> | undefined>(undefined);
     const changedNodeIds = useMemo(() => new Set(history.overrides.keys()), [history.overrides]);
     const items = useMemo(
         () => nodes.status === ValueStatus.Available ? nodes.items ?? [] : [],

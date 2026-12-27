@@ -8,7 +8,7 @@ type SaveProps = Pick<TreeViewReactContainerProps, "nodes" | "nodeKeyAttr" | "sa
 export function useSaveChanges({ nodes, nodeKeyAttr, saveAction, changesAttribute }: SaveProps) {
     const [saveError, setSaveError] = useState<string>();
     const [pendingSave, setPendingSave] = useState<string>();
-    const pendingSaveRef = useRef<{ payload: string; nodeIds: Set<string> }>();
+    const pendingSaveRef = useRef<{ payload: string; nodeIds: Set<string> } | undefined>(undefined);
 
     useEffect(() => {
         const pending = pendingSaveRef.current;

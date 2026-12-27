@@ -5,8 +5,8 @@
   "config": {
     "projectPath": "..\\.."
   },
-  "version": "3.0.0",
-  "description": "React version of the D3 TreeView widget for Mendix 10",
+  "version": "4.0.0",
+  "description": "React version of the D3 TreeView widget for Mendix 11",
   "copyright": "",
   "license": "Apache-2.0",
   "author": "",
@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
-    "@mendix/pluggable-widgets-tools": "^10.0.0",
+    "@mendix/pluggable-widgets-tools": "^11.16.2",
     "@types/d3": "^7.4.3",
     "@typescript-eslint/eslint-plugin": "^8.59.0",
     "@typescript-eslint/parser": "^8.59.0",
@@ -34,18 +34,18 @@
     "d3": "^7.9.0"
   },
   "marketplace": {
-    "minimumMXVersion": "10.6.0"
+    "minimumMXVersion": "11.12.8"
   },
   "overrides": {
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "@types/react": "18.2.0",
-    "@types/react-dom": "18.2.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
   },
   "resolutions": {
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "@types/react": "18.2.0",
-    "@types/react-dom": "18.2.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
   }
 }

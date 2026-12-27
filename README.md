@@ -29,7 +29,7 @@ When **Show top parent** is disabled, **Collapse all** leaves the hidden root ex
 
 ## Dependencies
 
-- Mendix 10.6.0 or later.
+- Mendix 11.12.8 or later.
 - Web platform. D3 is included with the widget.
 
 ## Installation
