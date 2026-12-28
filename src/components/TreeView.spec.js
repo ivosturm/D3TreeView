@@ -728,3 +728,67 @@ describe("save button", () => {
         }
     });
 });
+
+describe("per-node CSS classes", () => {
+    const records = [
+        { id: "root", name: "Root", className: "parent-highlight" },
+        { id: "child", name: "Child", className: "child-highlight extra", parentId: "root" },
+        { id: "grandchild", name: "Grandchild", parentId: "child" },
+        { id: "sibling", name: "Sibling", parentId: "root" }
+    ];
+
+    const nodeByLabel = (container, name) =>
+        Array.from(container.querySelectorAll("g.d3tv-node"))
+            .find(node => node.querySelector(".label")?.textContent === name);
+
+    const props = {
+        records,
+        showTopParent: true,
+        nodeRadius: 5,
+        horizontalNodeDistance: 10,
+        verticalNodeDistance: 20,
+        duration: 0,
+        changedNodeIds: new Set()
+    };
+
+    it.each([false, true])("applies only each node's own class in %s layout", verticalTreeView => {
+        const { container } = render(createElement(TreeView, { ...props, verticalTreeView }));
+        const root = nodeByLabel(container, "Root");
+        const child = nodeByLabel(container, "Child");
+        const grandchild = nodeByLabel(container, "Grandchild");
+        const sibling = nodeByLabel(container, "Sibling");
+
+        expect(root).toHaveClass("d3tv-node", "parent-highlight");
+        expect(root).not.toHaveClass("child-highlight", "extra");
+        expect(child).toHaveClass("d3tv-node", "child-highlight", "extra");
+        expect(child).not.toHaveClass("parent-highlight");
+        expect(grandchild).toHaveClass("d3tv-node");
+        expect(grandchild).not.toHaveClass("parent-highlight", "child-highlight", "extra");
+        expect(sibling).toHaveClass("d3tv-node");
+        expect(sibling).not.toHaveClass("parent-highlight", "child-highlight", "extra");
+    });
+
+    it("updates each node's class when className changes", () => {
+        const { container, rerender } = render(createElement(TreeView, { ...props, verticalTreeView: true }));
+        expect(nodeByLabel(container, "Root")).toHaveClass("parent-highlight");
+        expect(nodeByLabel(container, "Child")).toHaveClass("child-highlight", "extra");
+
+        rerender(createElement(TreeView, {
+            ...props,
+            verticalTreeView: true,
+            records: [
+                { id: "root", name: "Root", className: "new-parent" },
+                { id: "child", name: "Child", parentId: "root" },
+                { id: "grandchild", name: "Grandchild", className: "grandchild-highlight", parentId: "child" },
+                { id: "sibling", name: "Sibling", parentId: "root" }
+            ]
+        }));
+
+        expect(nodeByLabel(container, "Root")).toHaveClass("d3tv-node", "new-parent");
+        expect(nodeByLabel(container, "Root")).not.toHaveClass("parent-highlight", "child-highlight");
+        expect(nodeByLabel(container, "Child")).toHaveClass("d3tv-node");
+        expect(nodeByLabel(container, "Child")).not.toHaveClass("new-parent", "child-highlight", "extra");
+        expect(nodeByLabel(container, "Grandchild")).toHaveClass("d3tv-node", "grandchild-highlight");
+        expect(nodeByLabel(container, "Grandchild")).not.toHaveClass("new-parent");
+    });
+});

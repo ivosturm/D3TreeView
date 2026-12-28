@@ -135,3 +135,5 @@ The indented layout uses its own fixed indentation and row height. Zoom in up to
 The widget properties let you set the background, label color and font size, node radius, and node and link stroke colors. The widget outline uses the configured label color. **Node stroke width** includes a CSS unit, for example `1.5px`.
 
 Use **Expanded parent color**, **Collapsed parent color**, and **Leaf color** for the different node states. By default, expanded parents are lime (`#8cf458`), text, collapsed parents and node outlines are dark green (`#063c2a`), and leaves are white. **Drop target color** highlights the eligible target while dragging. Buttons use Mendix button classes with Valcon-inspired styling: outlined controls, dark green Zoom out and Undo buttons with white text, and lime Save and Recenter buttons.
+
+The **Class name attribute** is applied only to the matching node's `g.d3tv-node` element; a parent's class name is never inherited by its child nodes.
